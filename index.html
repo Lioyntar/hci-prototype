@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Πρωτότυπο κράτησης εισιτηρίου</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--blue:#00539b;--deep:#003a70;--sky:#dcebf8;--ink:#17212b;--soft:#51606e;--line:#b9c5d0;--go:#00786a;--red:#c1121f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f1f4f7;color:var(--ink);font:16px/1.5 Commissioner,Arial,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.link{border:0;background:none;padding:4px 2px;color:var(--blue);text-decoration:underline;font-weight:600}
+.main{min-height:46px;padding:10px 26px;border:0;border-radius:6px;background:var(--go);color:#fff;font-weight:700}
+.main:hover{background:#005f54}
+.err{color:var(--red);font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.note{background:var(--deep);color:#fff;font-size:14px}
+.note .wrap{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between;min-height:38px}
+.note button{border:1px solid #fff;border-radius:4px;background:none;color:#fff;padding:3px 12px}
+.brand{background:#fff}
+.brand .wrap{display:flex;align-items:center;gap:12px;min-height:68px}
+.brand strong{font-size:20px}
+.steps{list-style:none;margin:0 auto;padding:18px 0 4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.steps li{position:relative;text-align:center;font-size:15px;color:var(--soft)}
+.steps li+li::before{content:"";position:absolute;top:18px;right:calc(50% + 24px);width:calc(100% - 48px);height:2px;background:var(--line)}
+.steps button{display:block;width:38px;height:38px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:700;color:var(--soft)}
+.steps .on{color:var(--ink);font-weight:700}
+.steps .on button{background:var(--blue);border-color:var(--blue);color:#fff}
+.steps .done button{border-color:var(--blue);color:var(--blue)}
+@media(max-width:600px){.steps span{font-size:12px}}
+</style>
+<div class="note"><div class="wrap"><span>Πρωτότυπο φοιτητικής εργασίας. Δεν γίνονται πραγματικές κρατήσεις ή πληρωμές.</span><button type="button" id="reset">Νέα δοκιμή</button></div></div>
+<header class="brand"><div class="wrap">
+<svg width="46" height="34" viewBox="0 0 46 34" aria-hidden="true"><rect x="1" y="3" width="44" height="24" rx="5" fill="#00539b"/><path d="M6 8h9v8H6zM18 8h9v8h-9zM30 8h10v8H30z" fill="#dcebf8"/><circle cx="12" cy="28" r="5" fill="#17212b"/><circle cx="34" cy="28" r="5" fill="#17212b"/></svg>
+<strong>Εισιτήρια λεωφορείου</strong></div></header>
+<main id="app"></main>
+
+<style>
+.hero{background:var(--sky);padding:34px 0 44px;position:relative}
+.hero svg.road{position:absolute;inset:0;width:100%;height:100%}
+.panel{position:relative;background:var(--blue);color:#fff;border-radius:10px;padding:26px}
+.panel h1{font-size:26px;line-height:1.2;margin-bottom:16px}
+.types{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:18px}
+.types button{min-height:46px;padding:8px 20px;border:0;background:#1f6db2;color:#fff;font-weight:500}
+.types button:first-child{border-radius:6px 0 0 6px}.types button:last-child{border-radius:0 6px 6px 0}
+.types [aria-pressed=true]{background:#fff;color:var(--deep);font-weight:700}
+.fields{display:grid;grid-template-columns:1.25fr 1.25fr 1fr 1fr 1fr;gap:12px;align-items:start}
+.f{position:relative}
+.f>label,.f>.lab{display:block;font-size:15px;margin-bottom:4px}
+.box{width:100%;min-height:50px;padding:10px 12px;border:2px solid #fff;border-radius:6px;background:#fff;color:var(--ink);text-align:left}
+.box::placeholder{color:#5f6d79}
+.box.empty{color:#5f6d79}
+.box.off{background:#8db9df;border-color:#8db9df;color:#0a2f52}
+.box.bad{border-color:#ffb3b8;box-shadow:0 0 0 2px var(--red)}
+.sub{font-size:14px;margin-top:4px;min-height:21px}
+.sub button{border:0;background:none;color:#fff;text-decoration:underline;font-weight:700;padding:2px 4px}
+.sub .bad{display:block;background:#fff;color:var(--red);padding:3px 8px;border-radius:4px}
+.clear{position:absolute;right:3px;top:30px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:22px}
+.pop{position:absolute;z-index:20;top:82px;left:0;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px #00254a40}
+.list{width:max(100%,290px);padding:6px;margin:0;list-style:none}
+.list li{padding:9px 12px;border-radius:5px;cursor:pointer;line-height:1.3}
+.list small{display:block;color:var(--soft);font-size:14px}
+.list .cur{background:var(--deep);color:#fff}.list .cur small{color:#dcebf8}
+.cal{width:min(620px,calc(100vw - 40px));padding:18px}
+.cal .yr{display:flex;gap:8px;margin-bottom:14px}
+.cal .two{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px}
+.cal h3{font-size:16px;margin-bottom:8px}
+.mon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.opt{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.opt:hover:not(:disabled){border-color:var(--blue);background:var(--sky)}
+.opt:disabled{color:#8b98a4;background:#eef1f4}
+.opt[aria-pressed=true],.opt[aria-pressed=true]:hover:not(:disabled){background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.day{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.day b{font-size:14px;padding:4px 0}
+.day button{min-height:36px;padding:0;border:0;border-radius:6px;background:none}
+.day button:hover:not(:disabled){background:var(--sky)}
+.day button:disabled{color:#a3aeb8}
+.day [aria-pressed=true]{background:var(--blue)!important;color:#fff;font-weight:700}
+.pax{width:min(380px,calc(100vw - 40px));padding:16px;right:0;left:auto}
+.pax div{display:flex;align-items:center;gap:8px;padding:3px 0}
+.pax div span{flex:1}.pax output{width:26px;text-align:center;font-weight:700}
+.pax div button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1}
+.pax .main{width:100%;margin-top:10px}
+.gorow{display:flex;justify-content:flex-end;margin-top:10px}
+.gorow .main{min-width:220px;min-height:52px;font-size:18px}
+.news{padding:30px 0 50px;text-align:center}
+.news p+p{margin-top:8px;color:var(--red);font-size:17px}
+@media(max-width:960px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.pax{left:0;right:auto}}
+@media(max-width:600px){.fields{grid-template-columns:minmax(0,1fr)}.cal .two{grid-template-columns:minmax(0,1fr)}.panel{padding:18px}}
+</style>
+
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start;padding-top:22px;padding-bottom:60px}
+.cols h1{font-size:28px;line-height:1.2;margin-bottom:14px}
+.card{background:#fff;border-radius:10px;padding:22px;margin-bottom:18px}
+.card h2{font-size:20px;margin-bottom:12px}
+.side{position:sticky;top:16px}
+.side dl{margin:0 0 16px;display:grid;gap:10px}
+.side dt{color:var(--soft);font-size:15px}.side dd{margin:0;font-weight:600}
+.side .main{width:100%;min-height:52px;font-size:18px}
+.side .err{margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;align-items:center}
+.chips input{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px}
+.trip{display:grid;grid-template-columns:28px minmax(210px,1.3fr) 1.2fr auto;gap:14px;align-items:center;padding:14px 16px;border:2px solid var(--line);border-radius:8px;margin-top:10px;cursor:pointer}
+.trip:hover{border-color:var(--blue)}
+.trip:has(:checked){border-color:var(--blue);background:var(--sky)}
+.trip input{width:22px;height:22px;accent-color:var(--blue)}
+.trip .t{font-size:25px;font-weight:700;white-space:nowrap;line-height:1.2}
+.trip .t small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.trip .p{font-size:20px;font-weight:700;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.in label{display:block;font-size:15px;margin-bottom:3px}
+.in input,.in select{width:100%;min-height:48px;padding:8px 12px;border:1px solid #7c8b99;border-radius:6px;background:#fff}
+.in .bad{border:2px solid var(--red)}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.tick input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--blue)}
+.bus{width:fit-content;margin:14px auto;padding:16px 18px;border:3px solid #6b7b8a;border-radius:26px 26px 12px 12px}
+.bus .r{display:grid;grid-template-columns:62px 62px 40px 62px 62px;gap:6px;margin-bottom:6px;text-align:center;font-size:14px}
+.bus button{height:40px;border:2px solid var(--blue);border-radius:8px 8px 4px 4px;background:#fff;font-weight:600;padding:0}
+.bus button:hover:not(:disabled){background:var(--sky)}
+.bus button:disabled{border:2px dashed #8b98a4;background:#dfe4e9;color:#51606e}
+.bus [aria-pressed=true]{background:var(--blue)!important;color:#fff}
+.door{grid-column:4/6;border:1px solid #8b98a4;color:var(--soft);display:grid;place-items:center}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;font-size:15px}
+.sum{width:100%;border-collapse:collapse}
+.sum th,.sum td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);font-weight:400}
+.sum td{font-weight:600}
+.warn{background:#fff3cd;padding:12px 16px;border-radius:6px;margin-bottom:16px;font-size:15px}
+.end{background:var(--deep);color:#fff;padding:18px;border-radius:8px;margin-top:14px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.trip{grid-template-columns:28px minmax(0,1fr) auto}.trip .i{grid-column:2/4;grid-row:2}.card{padding:16px}.bus{padding:12px 8px}.bus .r{grid-template-columns:52px 52px 18px 52px 52px;font-size:12px}}
+#toast{position:fixed;z-index:50;left:50%;bottom:28px;transform:translateX(-50%);width:min(620px,calc(100vw - 32px));display:flex;align-items:center;gap:12px;background:#17212b;color:#fff;border-radius:8px;padding:12px 10px 12px 20px;box-shadow:0 12px 34px #0007;font-size:17px}
+#toast span{flex:1}
+#toast button{min-height:44px;border:0;border-radius:6px}
+#toast .u{background:#fff;color:#17212b;font-weight:700;padding:8px 18px}
+#toast .x{width:44px;background:none;color:#fff;font-size:24px}
+</style>
+<div id="toast" role="status" hidden><span>Το εισιτήριο άλλαξε σε επιστροφής</span><button type="button" class="u">Αναίρεση</button><button type="button" class="x" aria-label="Κλείσιμο μηνύματος">×</button></div>
+
+<script>
+{
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
+const app=$('#app'),toast=$('#toast');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const MON=['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
+const MS=['Ιαν','Φεβ','Μαρ','Απρ','Μάι','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'],WD=['Κυρ','Δευ','Τρί','Τετ','Πέμ','Παρ','Σάβ'];
+// Σταθμοί: οι δεύτερες στάσεις κάθε πόλης είναι ενδεικτικές
+const ST=[
+ {c:'Πάτρα',n:'ΚΤΕΛ Αχαΐας',m:1,k:'patra patras'},{c:'Πάτρα',n:'Πανεπιστήμιο (ενδεικτική στάση)',k:'patra patras'},
+ {c:'Αθήνα',n:'Σταθμός Κηφισού',m:1,k:'athina athens kifisou kifisos'},{c:'Αθήνα',n:'Ελευσίνα (ενδεικτική στάση)',k:'athina athens elefsina'},
+ {c:'Θεσσαλονίκη',n:'Σταθμός Μακεδονία',m:1,k:'thessaloniki makedonia'}];
+// Ενδεικτικά δρομολόγια: αναχώρηση, διάρκεια σε λεπτά, στάσεις, διαθέσιμες θέσεις
+const TR=[['02:30',176,16,37],['05:00',185,17,16],['06:00',150,2,38],['07:00',185,17,37],['07:45',150,2,32],['09:00',185,17,28],['10:00',150,2,21],['11:00',185,17,34],['12:00',150,2,19],['13:30',185,17,30],['15:00',150,2,25],['17:00',185,17,33],['18:30',150,2,14],['20:30',185,17,36]];
+const PX=[['Ολόκληρο 100%',1],['Φοιτητικό 25%',.75],['Φοιτητικό 50%',.5],['ΑΜΕΑ 50%',.5],['Στρατιωτικό μόνιμοι 15%',.85],['Πολύτεκνο 50%',.5],['Παιδικό 50%',.5],['Στρατιωτικό 25%',.75]];
+const TAKEN=[6,7,8,9,10,11,12,16,18,23,24,27];
+const TYPES=[['one','Απλό'],['ret','Επιστροφή'],['open','Ανοιχτή επιστροφή'],['use','Χρήση ανοιχτού εισιτηρίου']];
+const fresh=()=>({step:1,type:'one',from:null,to:null,dep:null,ret:null,pax:PX.map(()=>0),trip:[null,null],lim:['',''],other:[false,false],f:{},wantSeat:false,seats:[[],[]],agree:[false,false],end:false});
+let S=fresh(),pop=null,cal={},tried=false;
+
+const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),last=new Date(now.getFullYear()+1,now.getMonth(),now.getDate());
+const D=a=>new Date(a[0],a[1],a[2]);
+const fd=a=>a?WD[D(a).getDay()]+' '+a[2]+'/'+(a[1]+1)+'/'+a[0]:'';
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ς/g,'σ').trim();
+const find=q=>{q=norm(q);return q?ST.map((s,i)=>i).filter(i=>{const s=ST[i];return norm(s.c+' '+s.n).split(/[\s(]+/).some(w=>w.startsWith(q))||norm(s.c+' '+s.n).startsWith(q)||norm(s.c+', '+s.n).startsWith(q)||s.k.split(' ').some(w=>w.startsWith(q))}):ST.map((s,i)=>i)};
+const hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const mins=t=>{const[a,b]=t.split(':');return a*60+ +b};
+const arr=t=>mins(t[0])+t[1];
+const np=()=>S.pax.reduce((a,b)=>a+b,0);
+const two=()=>S.type==='ret'||S.type==='open';
+const legs=()=>S.type==='ret'?[0,1]:[0];
+const total=()=>S.pax.reduce((a,n,i)=>a+n*PX[i][1],0)*(two()?38:22.6);
+const eur=x=>x.toFixed(2).replace('.',',')+' €';
+const paxTxt=()=>S.pax.map((n,i)=>n?n+' '+PX[i][0]:'').filter(Boolean).join(', ');
+
+/* ---- μήνυμα αλλαγής σε επιστροφή ---- */
+let tAnim,undo;
+function showToast(){hideToast();toast.hidden=false;const b=$('.panel').getBoundingClientRect().bottom;toast.style.top=Math.max(12,Math.min(b+12,innerHeight-90))+'px';toast.style.bottom='auto';
+ tAnim=toast.animate([{opacity:1},{opacity:1,offset:.65},{opacity:0}],{duration:10000});tAnim.onfinish=hideToast}
+function hideToast(){if(tAnim){tAnim.onfinish=null;tAnim.cancel();tAnim=null}toast.hidden=true}
+const hold=()=>{if(tAnim){tAnim.pause();tAnim.currentTime=0}},go=()=>{if(tAnim&&!toast.matches(':hover')&&!toast.contains(document.activeElement))tAnim.play()};
+toast.addEventListener('mouseenter',hold);toast.addEventListener('mouseleave',go);
+toast.addEventListener('focusin',hold);toast.addEventListener('focusout',()=>setTimeout(go));
+$('.x',toast).onclick=hideToast;
+$('.u',toast).onclick=()=>{S.type='one';S.ret=null;S.trip[1]=null;pop=null;hideToast();render()};
+
+/* ---- κοινά ---- */
+function steps(){return '<ol class="steps wrap">'+['Αναζήτηση','Επιλογή δρομολογίου','Στοιχεία επιβάτη','Πληρωμή','Λήψη εισιτηρίων'].map((t,i)=>{const n=i+1,c=n===S.step?'on':n<S.step?'done':'';return `<li class="${c}"${c==='on'?' aria-current="step"':''}><button type="button" data-step="${n}" ${n<S.step?'':'disabled'} aria-label="Βήμα ${n}: ${t}">${n}</button><span>${t}</span></li>`}).join('')+'</ol>'}
+function side(btn){const t=S.trip,row=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
+ return `<aside class="card side"><h2>Περίληψη</h2><dl>${row('Διαδρομή',ST[S.from].c+' → '+ST[S.to].c)}${row('Αναχώρηση',fd(S.dep)+(t[0]!=null?'<br>'+TR[t[0]][0]+' → '+hm(arr(TR[t[0]])):''))}${S.type==='ret'?row('Επιστροφή',fd(S.ret)+(t[1]!=null?'<br>'+TR[t[1]][0]+' → '+hm(arr(TR[t[1]])):'')):S.type==='open'?row('Επιστροφή','Ανοιχτή ημερομηνία'):''}${row('Επιβάτες',paxTxt())}${row('Σύνολο',eur(total()))}</dl>${btn?`<button type="button" class="main" id="next">${btn}</button><p class="err" id="nerr" role="alert"></p>`:''}</aside>`}
+
+/* ---- 1. αναζήτηση ---- */
+function search(){
+ const st=(k,l,ph)=>{const v=S[k];return `<div class="f"><label for="${k}">${l}</label><input class="box" id="${k}" role="combobox" aria-expanded="false" aria-controls="${k}L" autocomplete="off" spellcheck="false" placeholder="${ph}" value="${v!=null?ST[v].c:''}"><div class="sub" id="${k}S"></div><ul class="pop list" id="${k}L" role="listbox" hidden></ul></div>`};
+ const use=S.type==='use',r=S.type==='ret';
+ app.innerHTML=`<section class="hero"><svg class="road" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 250l170-110 120 80 190-150 210 160 160-90 350 150v90H0z" fill="#b4d1ea"/><path d="M0 330h1200v50H0z" fill="#4c5a67"/><path d="M0 355h1200" stroke="#fff" stroke-width="4" stroke-dasharray="46 34"/></svg>
+ <div class="wrap"><form class="panel" id="sf" novalidate><h1>Κλείσε εισιτήριο</h1><div class="types" role="group" aria-label="Τύπος εισιτηρίου">${TYPES.map(([k,t])=>`<button type="button" data-type="${k}" aria-pressed="${S.type===k}">${t}</button>`).join('')}</div>
+ ${use?'<p>Η χρήση ανοιχτού εισιτηρίου δεν περιλαμβάνεται σε αυτό το πρωτότυπο. Διάλεξε άλλον τύπο εισιτηρίου.</p>':`<div class="fields">${st('from','Από','Ταξιδέψτε από')}${st('to','Προς','Ταξιδέψτε προς')}
+ <div class="f"><span class="lab" id="dl">Αναχώρηση</span><button type="button" class="box ${S.dep?'':'empty'}" id="dep" aria-labelledby="dl dep">${fd(S.dep)||'Διάλεξε ημέρα'}</button><div class="sub" id="depS"></div><div class="pop cal" id="depP" hidden></div></div>
+ <div class="f"><span class="lab" id="rl">Επιστροφή</span><button type="button" class="box ${r?(S.ret?'':'empty'):'off'}" id="ret" aria-labelledby="rl ret" ${S.type==='open'?'disabled':''}>${r?fd(S.ret)||'Διάλεξε ημέρα':S.type==='open'?'Ανοιχτή':'Χωρίς επιστροφή'}</button>${r?'<button type="button" class="clear" id="rx" aria-label="Αφαίρεση επιστροφής">×</button>':''}<div class="sub" id="retS">${r?'Το × το ξανακάνει απλό':''}</div><div class="pop cal" id="retP" hidden></div></div>
+ <div class="f"><span class="lab" id="pl">Επιβάτες</span><button type="button" class="box ${np()?'':'empty'}" id="pax" aria-labelledby="pl pax">${np()?np()+(np()===1?' επιβάτης':' επιβάτες'):'Επιβάτες'}</button><div class="sub" id="paxS"></div><div class="pop pax" id="paxP" hidden></div></div></div>
+ <div class="gorow"><button class="main">Αναζήτηση</button></div>`}</form></div></section>
+ <section class="news wrap"><p><strong>Καλό ταξίδι!</strong></p><p>Η ηλεκτρονική αγορά εισιτηρίων δεν είναι διαθέσιμη τα τελευταία 45 λεπτά πριν την αναχώρηση. Την τελευταία ώρα δεν γίνεται αλλαγή ή ακύρωση.</p><p>Αλλαγή εισιτηρίου γίνεται μία φορά, από τον σύνδεσμο που έρχεται στο email.</p><p>Τα εισιτήρια επιστροφής και μελλοντικής χρήσης ισχύουν τρεις μήνες από την αγορά.</p><p>Ο επιβάτης πρέπει να βρίσκεται στον χώρο αναχώρησης 15 λεπτά πριν.</p></section>`;
+ if(use)return;
+ station('from');station('to');
+ $('#dep').onclick=()=>open('dep');
+ $('#ret').onclick=()=>{if(S.type==='one'){S.type='ret';render();showToast()}else open('ret')};
+ if($('#rx'))$('#rx').onclick=()=>{S.type='one';S.ret=null;S.trip[1]=null;hideToast();render()};
+ $('#pax').onclick=()=>open('pax');
+ $('#sf').onsubmit=e=>{e.preventDefault();tried=true;const bad=check();if(bad)$('#'+bad).focus();else{S.step=2;tried=false;hideToast();render(true)}};
+ if(pop)draw();
+ if(tried)check();
+}
+function msg(k,t){const s=$('#'+k+'S');$('#'+k).classList.toggle('bad',!!t);if(t)s.innerHTML=`<span class="bad">${t}</span>`;else if(k==='from'||k==='to')stSub(k);else s.textContent=k==='ret'&&S.type==='ret'?'Το × το ξανακάνει απλό':''}
+function check(){const m={from:S.from==null?($('#from').value?'Δεν βρέθηκε σταθμός':'Διάλεξε αφετηρία'):'',to:S.to==null?($('#to').value?'Δεν βρέθηκε σταθμός':'Διάλεξε προορισμό'):S.from!=null&&ST[S.to].c===ST[S.from].c?'Ίδια πόλη με την αφετηρία':'',dep:S.dep?'':'Διάλεξε ημέρα',ret:S.type==='ret'?(!S.ret?'Διάλεξε ημέρα ή πάτα ×':S.dep&&D(S.ret)<D(S.dep)?'Πριν την αναχώρηση':''):'',pax:np()?'':'Διάλεξε επιβάτες'};
+ Object.keys(m).forEach(k=>msg(k,m[k]));return Object.keys(m).find(k=>m[k])}
+function stSub(k){const v=S[k];$('#'+k+'S').innerHTML=v!=null?`✓ ${ST[v].n}${ST[v].m?', κεντρικός':''} <button type="button" data-chg="${k}">Αλλαγή</button>`:''}
+function station(k){const i=$('#'+k),L=$('#'+k+'L');let m=[],c=0,all=false;
+ const show=()=>{m=all?find(''):find(i.value);c=0;list()};
+ const list=()=>{L.hidden=!m.length;i.setAttribute('aria-expanded',!L.hidden);L.innerHTML=m.map((x,j)=>`<li role="option" id="${k}o${j}" aria-selected="${j===c}" class="${j===c?'cur':''}" data-i="${x}">${ST[x].c}, ${ST[x].n}<small>${ST[x].m?'Κεντρικός σταθμός':'Άλλη στάση'}${j===c&&i.value?' · πάτα Enter':''}</small></li>`).join('');i.setAttribute('aria-activedescendant',m.length?k+'o'+c:'')};
+ const pick=x=>{S[k]=x;i.value=ST[x].c;L.hidden=true;all=false;i.setAttribute('aria-expanded',false);msg(k,'');if(tried)check()};
+ stSub(k);
+ i.onfocus=()=>{closePop();if(S[k]==null||all)show()};
+ i.onclick=()=>{if(L.hidden&&S[k]==null)show()};
+ i.oninput=()=>{S[k]=null;all=false;msg(k,'');show();if(!m.length&&i.value.trim())msg(k,'Δεν βρέθηκε σταθμός')};
+ i.onkeydown=e=>{if(e.key==='Enter'){if(!L.hidden&&m.length){e.preventDefault();pick(m[c]);if(k==='from'&&S.to==null)$('#to').focus()}else if(S[k]==null)e.preventDefault()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(L.hidden)show();else{c=(c+(e.key==='ArrowDown'?1:-1)+m.length)%m.length;list()}}
+  else if(e.key==='Escape')L.hidden=true};
+ i.onblur=()=>{L.hidden=true;all=false;i.setAttribute('aria-expanded',false);if(S[k]==null&&i.value.trim().length>1){const f=find(i.value);if(f.length)pick(f[0]);else msg(k,'Δεν βρέθηκε σταθμός')}};
+ L.onmousedown=e=>{e.preventDefault();const li=e.target.closest('li');if(li)pick(+li.dataset.i)};
+ $('#'+k+'S').onclick=e=>{if(e.target.dataset.chg){all=true;i.focus();show();i.select()}};
+}
+function closePop(){if(pop){const p=$('#'+pop+'P');if(p)p.hidden=true;pop=null}}
+function open(k){const same=pop===k;closePop();if(same)return;pop=k;
+ if(k!=='pax'){const a=S[k]||(k==='ret'&&S.dep)||[now.getFullYear(),now.getMonth()];cal={y:a[0],m:a[1]}}draw()}
+function draw(){const P=$('#'+pop+'P'),k=pop;if(!P)return;P.hidden=false;
+ if(k==='pax'){P.innerHTML=PX.map((p,i)=>`<div><span>${p[0]}</span><button type="button" data-d="-1" data-i="${i}" aria-label="Λιγότερα: ${p[0]}">−</button><output>${S.pax[i]}</output><button type="button" data-d="1" data-i="${i}" aria-label="Περισσότερα: ${p[0]}">+</button></div>`).join('')+'<button type="button" class="main" data-ok>Επιλέξτε</button>';
+  P.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('ok' in b.dataset){closePop();$('#pax').focus();return}
+   const i=+b.dataset.i,d=+b.dataset.d;if(S.pax[i]+d<0||np()+d>5)return;S.pax[i]+=d;S.seats=[[],[]];$$('output',P)[i].textContent=S.pax[i];const q=$('#pax');q.textContent=np()?np()+(np()===1?' επιβάτης':' επιβάτες'):'Επιβάτες';q.classList.toggle('empty',!np());if(tried)check()};return}
+ const y0=now.getFullYear(),min=k==='ret'&&S.dep?D(S.dep):today,{y,m}=cal,sel=S[k];
+ const off=(a,b)=>new Date(a,b+1,0)<min||new Date(a,b,1)>last;let days='<p>Διάλεξε πρώτα μήνα.</p>';
+ if(m!=null){const lead=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();days='<div class="day">'+['Δ','Τ','Τ','Π','Π','Σ','Κ'].map(d=>`<b>${d}</b>`).join('')+'<span></span>'.repeat(lead)+Array.from({length:n},(_,i)=>{const t=new Date(y,m,i+1);return `<button type="button" data-day="${i+1}" ${t<min||t>last?'disabled':''} aria-label="${i+1} ${MON[m]} ${y}" aria-pressed="${!!sel&&sel[0]===y&&sel[1]===m&&sel[2]===i+1}">${i+1}</button>`}).join('')+'</div>'}
+ P.innerHTML=`<div class="yr" role="group" aria-label="Έτος">${[y0,y0+1].map(a=>`<button type="button" class="opt" data-y="${a}" aria-pressed="${a===y}">${a}</button>`).join('')}</div><div class="two"><div><h3>Μήνας</h3><div class="mon">${MS.map((t,i)=>`<button type="button" class="opt" data-m="${i}" aria-label="${MON[i]}" ${off(y,i)?'disabled':''} aria-pressed="${i===m}">${t}</button>`).join('')}</div></div><div><h3>${m!=null?MON[m]+' '+y:'Ημέρα'}</h3>${days}</div></div>`;
+ P.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const g=b.dataset;
+  if(g.y){if(+g.y!==cal.y)cal={y:+g.y,m:null};draw();$(`[data-y="${cal.y}"]`,P).focus()}else if(g.m){cal.m=+g.m;draw();$(`[data-m="${cal.m}"]`,P).focus()}
+  else{S[k]=[cal.y,cal.m,+g.day];if(k==='dep'&&S.ret&&D(S.ret)<D(S.dep))S.ret=null;pop=null;const hadToast=!toast.hidden;render();if(!hadToast)hideToast();$('#'+k).focus()}}}
+document.addEventListener('mousedown',e=>{if(pop&&!e.target.closest('.f:has(#'+pop+'P)')&&!toast.contains(e.target))closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop){const k=pop;closePop();$('#'+k).focus()}});
+
+/* ---- 2. δρομολόγια ---- */
+function trips(){
+ app.innerHTML=steps()+`<div class="wrap cols"><div><h1>Διάλεξε δρομολόγιο</h1>${legs().map(l=>`<section class="card" id="leg${l}"></section>`).join('')}</div><div id="sd"></div></div>`;
+ legs().forEach(leg);sd()}
+function sd(){$('#sd').innerHTML=side('Συνέχεια');$('#next').onclick=()=>{const l=legs().find(l=>S.trip[l]==null);if(l!=null){$('#nerr').textContent=l?'Διάλεξε δρομολόγιο επιστροφής.':'Διάλεξε πρώτα ένα δρομολόγιο.';return}S.step=3;render(true)}}
+function leg(l){const E=$('#leg'+l),a=ST[l?S.to:S.from].c,b=ST[l?S.from:S.to].c,L=S.lim[l],vis=TR.map((t,i)=>i).filter(i=>!L||arr(TR[i])<=mins(L)),pre=['10:00','12:00','14:00','18:00'];
+ E.innerHTML=`<h2>${a} → ${b}, ${fd(l?S.ret:S.dep)}</h2><strong id="q${l}">Ως τι ώρα πρέπει να φτάσεις;</strong><div class="chips" role="group" aria-labelledby="q${l}"><button type="button" class="opt" data-l="" aria-pressed="${!L&&!S.other[l]}">Όλες οι ώρες</button>${pre.map(h=>`<button type="button" class="opt" data-l="${h}" aria-pressed="${!S.other[l]&&L===h}">${h}</button>`).join('')}<button type="button" class="opt" data-o aria-pressed="${S.other[l]}">Άλλη ώρα</button>${S.other[l]?`<input type="time" id="t${l}" aria-label="Ώρα άφιξης" value="${L}">`:''}</div>
+ <p>${L?`Βλέπεις ${vis.length} από ${TR.length}: όσα φτάνουν ως τις ${L}. <button type="button" class="link" data-l="">Δείξε όλα</button>`:`Βλέπεις και τα ${TR.length} δρομολόγια. Οι ώρες άφιξης είναι κατά προσέγγιση.`}</p>
+ ${vis.map(i=>{const t=TR[i];return `<label class="trip"><input type="radio" name="tr${l}" value="${i}" ${S.trip[l]===i?'checked':''}><span class="t">${t[0]} → ${hm(arr(t))}<small>αναχώρηση → άφιξη</small></span><span class="i">${t[1]/60|0} ώ ${String(t[1]%60).padStart(2,'0')} λ${t[2]<5?', express':''}<br>${t[2]} στάσεις, ${t[3]} θέσεις</span><span class="p">${eur(two()?38:22.6)}</span></label>`}).join('')||'<p><strong>Κανένα δρομολόγιο δεν φτάνει ως τότε.</strong> Δοκίμασε πιο αργά.</p>'}`;
+ E.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('o' in b.dataset){S.other[l]=true}else{S.other[l]=false;S.lim[l]=b.dataset.l}fix(l);leg(l);sd();const n=S.other[l]?$('#t'+l):$(`.opt[data-l="${S.lim[l]}"]`,E);n&&n.focus()};
+ E.onchange=e=>{if(e.target.type==='time'){S.lim[l]=e.target.value;fix(l);leg(l);sd()}else{S.trip[l]=+e.target.value;sd()}}}
+function fix(l){if(S.trip[l]!=null&&S.lim[l]&&arr(TR[S.trip[l]])>mins(S.lim[l]))S.trip[l]=null}
+
+/* ---- 3. στοιχεία και θέση ---- */
+const tick=()=>S.pax.flatMap((n,i)=>Array(n).fill(PX[i][0]));
+function details(){const inp=(k,l,req=1,x='')=>`<div class="in"><label for="${k}">${req?'* ':''}${l}</label><input id="${k}" data-f ${req?'data-req':''} autocomplete="off" value="${esc(S.f[k]||'')}" ${x}><div class="err" id="${k}E"></div></div>`;
+ app.innerHTML=steps()+`<div class="wrap cols"><form id="df" novalidate><h1>Στοιχεία επιβάτη</h1>
+ <section class="card"><h2>Στοιχεία επικοινωνίας</h2><div class="grid">${inp('name','Ονοματεπώνυμο')}${inp('mail','Email',1,'type="email"')}${inp('tel','Τηλέφωνο (+30)',1,'inputmode="numeric"')}</div></section>
+ ${tick().map((t,i)=>`<section class="card"><h2>Εισιτήριο ${i+1}: ${t}</h2><div class="grid">${inp('fn'+i,'Όνομα')}${inp('ln'+i,'Επίθετο')}${inp('id'+i,'ΑΤ/Αρ. εκπτωτικής κάρτας',0)}</div></section>`).join('')}
+ <section class="card"><h2>Στοιχεία διεύθυνσης χρέωσης</h2><div class="grid"><div class="in"><label for="cn">Χώρα</label><select id="cn"><option>Ελλάδα</option></select></div><div class="in"><label for="rg">Περιφέρεια</label><select id="rg" data-f>${['','Αττική','Δυτική Ελλάδα','Ήπειρος','Θεσσαλία','Κεντρική Μακεδονία','Κρήτη','Πελοπόννησος','Άλλη'].map(r=>`<option ${S.f.rg===r?'selected':''}>${r}</option>`).join('')}</select></div>${inp('city','Πόλη')}${inp('addr','Διεύθυνση')}${inp('zip','Τ.Κ. (5 ψηφία)',1,'inputmode="numeric"')}</div></section>
+ <section class="card"><label class="tick"><input type="checkbox" id="ws" ${S.wantSeat?'checked':''}><span>Θέλω να επιλέξω θέση(εις)</span></label><div id="seats"></div></section></form><div id="sd">${side('Συνέχεια')}</div></div>`;
+ seats();
+ const DIG={tel:10,zip:5}; // μόνο ψηφία, ως το όριο
+ const split=v=>{const w=v.trim().split(/\s+/);return[w[0]||'',w.slice(1).join(' ')]};
+ $$('[data-f]').forEach(e=>e.oninput=()=>{if(DIG[e.id])e.value=e.value.replace(/\D/g,'').slice(0,DIG[e.id]);S.f[e.id]=e.value;
+  // το ονοματεπώνυμο περνάει στο 1ο εισιτήριο, εκτός αν ο χρήστης το έχει αλλάξει εκεί
+  if(e.id==='fn0'||e.id==='ln0')S.f['own_'+e.id]=true;
+  if(e.id==='name')split(e.value).forEach((v,i)=>{const id=['fn0','ln0'][i],t=$('#'+id);if(t&&!S.f['own_'+id]){t.value=S.f[id]=v;if(v)bad(t,'')}});
+  if(e.value.trim()&&e.classList.contains('bad'))bad(e,'')});
+ $('#ws').onchange=e=>{S.wantSeat=e.target.checked;if(!S.wantSeat)S.seats=[[],[]];seats()};
+ $('#df').onsubmit=e=>{e.preventDefault();next()};$('#next').onclick=next;
+ function bad(e,t){e.classList.toggle('bad',!!t);$('#'+e.id+'E').textContent=t}
+ function next(){let first;$$('[data-req]').forEach(e=>{const v=e.value.trim(),t=!v?'Συμπληρώστε το πεδίο':DIG[e.id]&&v.length<DIG[e.id]?'Χρειάζονται '+DIG[e.id]+' ψηφία':'';bad(e,t);if(t&&!first)first=e});
+  if(first){first.focus();$('#nerr').textContent='Συμπλήρωσε ή διόρθωσε τα πεδία με κόκκινο.';return}
+  if(S.wantSeat&&legs().some(l=>S.seats[l].length<np())){$('#nerr').textContent=np()===1?'Διάλεξε θέση ή ξετσέκαρε την επιλογή.':'Διάλεξε '+np()+' θέσεις ή ξετσέκαρε την επιλογή.';$('#seats').scrollIntoView({block:'center'});return}
+  S.step=4;render(true)}}
+function seats(){const E=$('#seats');if(!S.wantSeat){E.innerHTML='';return}
+ const seat=(l,n)=>{const x=TAKEN.includes(n),on=S.seats[l].includes(n);return `<button type="button" data-s="${n}" data-l="${l}" ${x?'disabled':''} aria-pressed="${on}" aria-label="Θέση ${n}${x?', δεσμευμένη':''}">${x?'×':n}</button>`};
+ E.innerHTML=legs().map(l=>{let r='<div class="r"><span>Παράθυρο</span><span>Διάδρ.</span><span></span><span>Διάδρ.</span><span>Παράθυρο</span></div>';
+  for(let n=1;n<=20;n+=4)r+=`<div class="r">${seat(l,n)}${seat(l,n+1)}<span></span>${seat(l,n+2)}${seat(l,n+3)}</div>`;
+  r+=`<div class="r">${seat(l,21)}${seat(l,22)}<span></span><span class="door">Πόρτα</span></div><div class="r">${seat(l,23)}${seat(l,24)}</div>`;
+  for(let n=25;n<=44;n+=4)r+=`<div class="r">${seat(l,n)}${seat(l,n+1)}<span></span>${seat(l,n+2)}${seat(l,n+3)}</div>`;
+  r+=`<div class="r">${[45,46,47,48,49].map(n=>seat(l,n)).join('')}</div>`;
+  return `<h3>${l?'Θέσεις επιστροφής':'Θέσεις αναχώρησης'}</h3><div class="bus">${r}</div>`}).join('')+'<div class="key"><span>Λευκή: διαθέσιμη</span><span>Με ×: δεσμευμένη</span><span>Μπλε: η επιλογή σου</span></div>';
+ E.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const l=+b.dataset.l,n=+b.dataset.s,a=S.seats[l],i=a.indexOf(n);if(i>=0)a.splice(i,1);else{if(a.length>=np())a.shift();a.push(n)}seats();$(`[data-s="${n}"][data-l="${l}"]`).focus();$('#nerr').textContent=''}}
+
+/* ---- 4. πληρωμή ---- */
+function pay(){const f=S.f,tr=(a,b)=>`<tr><th scope="row">${a}</th><td>${esc(b||'')}</td></tr>`;
+ app.innerHTML=steps()+`<div class="wrap cols"><div><h1>Πληρωμή</h1>${legs().map(l=>`<section class="card"><h2>${l?'Επιστροφή':'Αναχώρηση'}</h2><p>${ST[l?S.to:S.from].c} (${ST[l?S.to:S.from].n}) → ${ST[l?S.from:S.to].c} (${ST[l?S.from:S.to].n})<br>${fd(l?S.ret:S.dep)}, ${TR[S.trip[l]][0]} → ${hm(arr(TR[S.trip[l]]))}</p></section>`).join('')}
+ <section class="card"><p class="warn">Μετά τη μετάβαση στην υπηρεσία πληρωμών, οι θέσεις μένουν δεσμευμένες για 7 λεπτά. Ενδέχεται η θέση που αναγράφεται να μην είναι η τελική.</p>${tick().map((t,i)=>`<h2>Εισιτήριο ${i+1}</h2><table class="sum">${tr('Ονοματεπώνυμο',f['fn'+i]+' '+f['ln'+i])}${tr('Κατηγορία',t)}${tr('ΑΤ/Αρ. εκπτωτικής κάρτας',f['id'+i])}${legs().map(l=>tr(l?'Θέση επιστροφής':'Αριθμός θέσης',S.seats[l][i]||'Χωρίς επιλογή')).join('')}</table>`).join('<br>')}</section>
+ <section class="card"><h2>Στοιχεία διεύθυνσης χρέωσης</h2><table class="sum">${tr('Χώρα','Ελλάδα')}${tr('Περιφέρεια',f.rg)}${tr('Πόλη',f.city)}${tr('Διεύθυνση',f.addr)}${tr('Τ.Κ.',f.zip)}</table></section></div>
+ <aside class="card side"><label class="tick"><input type="checkbox" data-a="0" ${S.agree[0]?'checked':''}><span>Συμφωνώ να έχω μαζί μου το εισιτήριο, και την εκπτωτική κάρτα αν υπάρχει έκπτωση.</span></label><label class="tick"><input type="checkbox" data-a="1" ${S.agree[1]?'checked':''}><span>* Αποδέχομαι τους όρους χρήσης και την πολιτική ακύρωσης.</span></label><p style="display:flex;justify-content:space-between;margin:12px 0"><span>Σύνολο</span><strong>${eur(total())}</strong></p><button type="button" class="main" id="py">Πληρωμή εισιτηρίων</button><p class="err" id="nerr" role="alert"></p><div id="fin" role="status">${S.end?FIN:''}</div></aside></div>`;
+ $$('[data-a]').forEach(c=>c.onchange=()=>S.agree[+c.dataset.a]=c.checked);
+ $('#py').onclick=()=>{const ok=S.agree[0]&&S.agree[1];$('#nerr').textContent=ok?'':'Τσέκαρε και τα δύο κουτάκια.';if(ok){S.end=true;$('#fin').innerHTML=FIN}}}
+const FIN='<div class="end"><strong>Τέλος δοκιμής.</strong><br>Δεν έγινε κράτηση ή πληρωμή.</div>';
+
+function render(top){[search,trips,details,pay][S.step-1]();if(top){scrollTo(0,0);const h=$('h1',app);h.tabIndex=-1;h.style.outline='none';h.focus()}}
+app.addEventListener('click',e=>{const t=e.target.closest('[data-type]'),s=e.target.closest('[data-step]');
+ if(t){S.type=t.dataset.type;if(S.type!=='ret'){S.ret=null;S.trip[1]=null}pop=null;hideToast();render();$(`[data-type="${S.type}"]`).focus()}
+ if(s){S.step=+s.dataset.step;S.end=false;render(true)}});
+$('#reset').onclick=()=>{S=fresh();pop=null;tried=false;hideToast();render(true)};
+render();
+}
+</script>
+</body>
+</html>
